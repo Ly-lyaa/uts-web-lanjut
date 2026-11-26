@@ -1,0 +1,134 @@
+openapi: 3.0.3
+info:
+  title: IoT Device Monitoring API
+  version: 1.0.0
+  description: REST API untuk pengelolaan perangkat, sensor, telemetri, alert, dan pemeliharaan.
+servers:
+  - url: http://127.0.0.1:5000/api
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    DeviceInput:
+      type: object
+      required: [device_code, name, location]
+      properties:
+        device_code: {type: string, example: ESP32-001}
+        name: {type: string, example: ESP32 Ruang Server}
+        location: {type: string, example: Ruang Server}
+        status: {type: string, enum: [active, inactive, maintenance]}
+security:
+  - ApiKeyAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Memeriksa status API
+      responses:
+        '200': {description: API aktif}
+  /devices:
+    get:
+      summary: Daftar perangkat (search, filter, sorting, pagination)
+      parameters:
+        - {name: search, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string, enum: [name, device_code, created_at, status]}}
+        - {name: order, in: query, schema: {type: string, enum: [asc, desc]}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: per_page, in: query, schema: {type: integer, default: 10}}
+      responses:
+        '200': {description: Daftar perangkat}
+        '401': {description: API key tidak valid}
+    post:
+      summary: Tambah perangkat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DeviceInput'}
+      responses:
+        '201': {description: Perangkat dibuat}
+        '400': {description: Validasi gagal}
+  /devices/{item_id}:
+    parameters:
+      - {name: item_id, in: path, required: true, schema: {type: integer}}
+    get:
+      summary: Detail perangkat
+      responses:
+        '200': {description: Detail perangkat}
+        '404': {description: Tidak ditemukan}
+    put:
+      summary: Ubah perangkat
+      responses:
+        '200': {description: Perangkat diperbarui}
+    delete:
+      summary: Hapus perangkat
+      responses:
+        '204': {description: Berhasil dihapus}
+  /sensors:
+    get:
+      summary: Daftar sensor
+      responses:
+        '200': {description: Daftar sensor}
+    post:
+      summary: Tambah sensor
+      responses:
+        '201': {description: Sensor dibuat}
+  /sensors/{item_id}:
+    get:
+      summary: Detail sensor
+      responses:
+        '200': {description: Detail sensor}
+    put:
+      summary: Ubah sensor
+      responses:
+        '200': {description: Sensor diperbarui}
+    delete:
+      summary: Hapus sensor
+      responses:
+        '204': {description: Sensor dihapus}
+  /telemetry:
+    get:
+      summary: Daftar telemetri
+      responses:
+        '200': {description: Daftar telemetri}
+    post:
+      summary: Kirim data sensor dan evaluasi ambang batas
+      responses:
+        '201': {description: Telemetri tersimpan}
+  /telemetry/{item_id}:
+    get:
+      summary: Detail telemetri
+      responses:
+        '200': {description: Detail telemetri}
+    delete:
+      summary: Hapus telemetri
+      responses:
+        '204': {description: Telemetri dihapus}
+  /alerts:
+    get:
+      summary: Daftar alert
+      responses:
+        '200': {description: Daftar alert}
+  /alerts/{item_id}:
+    patch:
+      summary: Ubah status alert
+      responses:
+        '200': {description: Status alert diperbarui}
+  /maintenance-logs:
+    get:
+      summary: Daftar riwayat pemeliharaan
+      responses:
+        '200': {description: Daftar pemeliharaan}
+    post:
+      summary: Tambah riwayat pemeliharaan
+      responses:
+        '201': {description: Riwayat dibuat}
+  /users:
+    post:
+      summary: Tambah pengguna
+      responses:
+        '201': {description: Pengguna dibuat}
